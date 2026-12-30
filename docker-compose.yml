@@ -1,0 +1,21 @@
+services:
+  node-red:
+    image: nodered/node-red:latest
+    container_name: node-red
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Jakarta
+      - NODE_OPTIONS=--max_old_space_size=512
+    ports:
+      # Bisa diakses via http://110.232.92.134:3024 dan di-proxy ke dev.nayakacloud.com
+      # Jika sudah pakai Nginx + HTTPS dan ingin menutup akses IP langsung,
+      # ubah baris di bawah menjadi: "127.0.0.1:3024:1880"
+      - "3024:1880"
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:1880/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
